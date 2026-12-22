@@ -135,7 +135,7 @@ export class ProfileEditor {
     const fontField = this.field('font', 'Font', this.fontPicker.element);
     const matchRow = h(
       'label',
-      { class: 'row field-hint', title: 'Sizes a replacement font so its lowercase letters match the height of the font it replaces' },
+      { class: 'row field-hint', title: 'Matches the height of the font it replaces' },
       this.matchSwitch,
       h('span', { text: 'Match the original text size' }),
     );
@@ -156,7 +156,7 @@ export class ProfileEditor {
       'languages',
       'Language fonts',
       h('div', { class: 'field' }, this.languageList, this.languageAdd),
-      'Each language gets its own font, even inside text in another language',
+      'Also inside text in another language',
     );
 
     const primary = h('section', { class: 'card' }, fontField, sizeField);

@@ -31,13 +31,36 @@ async function resolveFaces(family: string): Promise<LocalFace[]> {
   return probeFaces(family);
 }
 
-/** The installed version, its author, and links to the releases and source on the project page. */
-function aboutLine(): HTMLParagraphElement {
+/** The About card: the installed version, its author, the keyboard shortcuts, and the project's links. */
+async function aboutCard(): Promise<HTMLElement> {
   const { version, homepage_url: homepage } = browser.runtime.getManifest();
-  const links = homepage
-    ? [' · ', externalLink('Check for updates', `${homepage}/releases/latest`), ' · ', externalLink('Source code', homepage)]
+  const commands = await browser.commands.getAll();
+  const shortcuts = commands.filter(({ description }) => description);
+  const links: [string, string][] = homepage
+    ? [
+        ['Check for updates', `${homepage}/releases/latest`],
+        ['Source code', homepage],
+        ['Privacy policy', `${homepage}/blob/main/PRIVACY.md`],
+        ['Licences', `${homepage}/blob/main/THIRD_PARTY_NOTICES.md`],
+        ['Report a problem', `${homepage}/issues/new`],
+      ]
     : [];
-  return h('p', { class: 'about' }, `gfg Typeface ${version} by Shah Faisal`, ...links);
+  return h(
+    'section',
+    { class: 'card about' },
+    h(
+      'div',
+      { class: 'about-head' },
+      h('img', { attrs: { src: '/icon/48.png', alt: '' } }),
+      h('div', {}, h('h3', { class: 'card-title', text: `gfg Typeface ${version}` }), h('div', { class: 'field-hint', text: 'By Shah Faisal' })),
+    ),
+    h(
+      'dl',
+      { class: 'shortcuts', attrs: { 'aria-label': 'Keyboard shortcuts' } },
+      ...shortcuts.flatMap(({ shortcut, description }) => [h('dt', { text: shortcut || 'Not set' }), h('dd', { text: description })]),
+    ),
+    h('div', { class: 'about-links' }, ...links.map(([text, href]) => externalLink(text, href))),
+  );
 }
 
 /** The Updates card around the "Check for updates once a day" switch. */
@@ -55,10 +78,12 @@ function updatesCard(toggle: HTMLInputElement): HTMLElement {
     ),
     h('div', {
       class: 'field-hint',
-      text: 'Asks GitHub whether a newer version is out and shows a notice here and in the popup. Nothing is downloaded or installed on its own.',
+      text: 'Nothing is downloaded or installed on its own.',
     }),
   );
 }
+
+const SAVES_ITSELF = 'Changes are saved as you make them.';
 
 function errorMessage(error: unknown): string {
   if (error instanceof StorageQuotaError) return error.message;
@@ -107,12 +132,21 @@ async function main(): Promise<void> {
     renderStatus();
   };
 
+  // Says that changes save themselves, and for a moment that the last one has.
+  const saved = h('span', { class: 'saved', text: SAVES_ITSELF, attrs: { role: 'status' } });
+  let savedTimer: ReturnType<typeof setTimeout> | undefined;
+
   const hooks = {
     onChange: () => renderContent(),
+    onSaved: () => {
+      saved.textContent = 'Saved.';
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(() => (saved.textContent = SAVES_ITSELF), 3000);
+    },
     onError: (error: unknown) => showMessage(`Settings could not be saved: ${errorMessage(error)}`, true),
   };
 
-  const [{ global }, updates, unpacked] = await Promise.all([loadSettings(null), loadUpdateState(), isUnpacked()]);
+  const [{ global }, updates, unpacked, about] = await Promise.all([loadSettings(null), loadUpdateState(), isUnpacked(), aboutCard()]);
   let update = updateNotice(updates, hooks.onError);
   const updatesToggle = createSwitch('Check for updates once a day', updates.enabled, (checked) => {
     saveUpdateState({ enabled: checked }).catch(hooks.onError);
@@ -172,7 +206,7 @@ async function main(): Promise<void> {
     nav.append(h('div', { class: 'nav-heading', text: `Sites with their own settings (${sites.size})` }));
     const matches = [...sites].filter(([site]) => !query || site.includes(query));
     if (!matches.length) {
-      nav.append(h('div', { class: 'empty', text: sites.size ? 'No sites match your search.' : 'Open a site and use the toolbar button to give it its own settings.' }));
+      nav.append(h('div', { class: 'empty', text: sites.size ? 'No sites match your search.' : 'Use the toolbar button on a site.' }));
     }
     for (const [site, settings] of matches) {
       nav.append(navButton(site, site, settings.enabled === false ? h('span', { class: 'badge', text: 'Off' }) : undefined));
@@ -189,7 +223,7 @@ async function main(): Promise<void> {
     async () => {
       if (!selected) return;
       const site = selected;
-      if (!(await confirmAction(`Remove ${site}?`, 'Its own settings are deleted and the all-sites defaults apply again.', 'Remove'))) return;
+      if (!(await confirmAction(`Remove ${site}?`, 'The all-sites defaults apply again.', 'Remove'))) return;
       await removeSite(site);
       sites.delete(site);
       await select(null);
@@ -197,7 +231,7 @@ async function main(): Promise<void> {
     'btn-ghost btn-danger',
   );
   const resetButton = textButton('reset', 'Reset defaults', async () => {
-    if (await confirmAction('Reset the all-sites defaults?', 'Font, size and language defaults go back to the original values. Site settings stay.', 'Reset')) {
+    if (await confirmAction('Reset the all-sites defaults?', 'Site settings stay.', 'Reset')) {
       session.resetScope();
     }
   }, 'btn-ghost');
@@ -205,7 +239,7 @@ async function main(): Promise<void> {
   function renderStatus(): void {
     status.replaceChildren();
     if (!session.enabled) {
-      const text = session.scope === 'site' ? 'Changes are off on this site.' : 'The all-sites defaults are paused. Sites with their own settings still use them.';
+      const text = session.scope === 'site' ? 'Changes are off on this site.' : 'Defaults are off. Sites with their own settings still use them.';
       status.append(h('div', { class: 'notice' }, icon('power'), h('span', { text })));
     }
     if (message) {
@@ -279,6 +313,7 @@ async function main(): Promise<void> {
       { class: 'topbar' },
       h('img', { attrs: { src: '/icon/32.png', alt: '' } }),
       h('h1', { text: 'gfg Typeface' }),
+      saved,
       h('span', { class: 'spacer' }),
       importButton,
       exportButton,
@@ -298,11 +333,7 @@ async function main(): Promise<void> {
         editor.element,
         // Only copies loaded unpacked check for updates; the browser updates the others.
         unpacked ? updatesCard(updatesToggle) : null,
-        h('p', {
-          class: 'about',
-          text: 'Settings sync through your browser account. Text size is relative to each site’s own sizes, and page layouts stay intact.',
-        }),
-        aboutLine(),
+        about,
       ),
     ),
   );

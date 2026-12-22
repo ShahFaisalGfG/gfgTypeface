@@ -53,7 +53,7 @@ function zoomCard(tabId: number): HTMLElement {
       h('span', {
         class: 'field-label',
         text: 'Page zoom',
-        title: "The browser's own zoom. It is remembered for this exact host (www. included) and matches Ctrl + and Ctrl -.",
+        title: "The browser's own zoom for this site (Ctrl + and Ctrl -)",
       }),
       h(
         'div',
@@ -161,10 +161,10 @@ async function main(): Promise<void> {
     status.replaceChildren();
     if (!site) {
       status.append(
-        h('div', { class: 'notice' }, icon('info'), h('span', { text: 'Browsers do not let extensions change this page. You can still edit the all-sites defaults.' })),
+        h('div', { class: 'notice' }, icon('info'), h('span', { text: 'Browsers do not let extensions change this page.' })),
       );
     } else if (!session.enabled) {
-      const text = isSite ? `Changes are off on ${site}.` : 'All-sites defaults are paused. Sites with their own settings still use them.';
+      const text = isSite ? `Changes are off on ${site}.` : 'Defaults are off. Sites with their own settings still use them.';
       status.append(h('div', { class: 'notice' }, icon('power'), h('span', { text })));
     }
     if (saveError) status.append(h('div', { class: 'notice notice-error' }, icon('info'), h('span', { text: saveError })));

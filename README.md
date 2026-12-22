@@ -29,26 +29,21 @@ gfg Typeface changes how text looks on the web: pick a font, a text size, line s
   - [Who Is This For?](#who-is-this-for)
   - [Why gfg Typeface?](#why-gfg-typeface)
   - [Features](#features)
+  - [Screenshots](#screenshots)
   - [Download \& Install](#download--install)
     - [Updating](#updating)
     - [Upgrading from gfg Font Changer 3.x](#upgrading-from-gfg-font-changer-3x)
-  - [Quick Start](#quick-start)
+  - [How to Use](#how-to-use)
+    - [This site and all sites](#this-site-and-all-sites)
+    - [The settings page](#the-settings-page)
     - [Keyboard shortcuts](#keyboard-shortcuts)
-  - [Screenshots](#screenshots)
-  - [How It Works](#how-it-works)
+  - [Settings in Brief](#settings-in-brief)
+  - [Troubleshooting](#troubleshooting)
+  - [Limitations](#limitations)
   - [Permissions](#permissions)
   - [Privacy](#privacy)
-  - [Limitations](#limitations)
-  - [Building from Source](#building-from-source)
-    - [Scripts](#scripts)
-    - [Project layout](#project-layout)
-  - [Versioning \& Releases](#versioning--releases)
-  - [Contributing](#contributing)
   - [Roadmap](#roadmap)
-  - [Changelog](#changelog)
-    - [v4.0.1 - November 2026 *(current)*](#v401---november-2026-current)
-    - [v4.0.0 - October 2026](#v400---october-2026)
-    - [v3.0 - December 2024 (gfg Font Changer)](#v30---december-2024-gfg-font-changer)
+  - [For Developers](#for-developers)
   - [License \& Credits](#license--credits)
   - [Support the Project](#support-the-project)
 
@@ -74,6 +69,8 @@ Browser zoom makes everything bigger, including the layout. Font extensions usua
 - 🔒 **Private** - settings stay in your browser's sync storage; the only request is an anonymous daily update check to GitHub, which you can turn off
 - ⚡ **No flash, no lag** - work runs before the browser paints, and large pages are processed in slices
 
+[How gfg Typeface Works](docs/how-it-works.md) explains what happens inside a page.
+
 ---
 
 ## Features
@@ -93,9 +90,19 @@ Browser zoom makes everything bigger, including the layout. Font extensions usua
 
 ---
 
+## Screenshots
+
+| Before and after | Settings page |
+| --- | --- |
+| ![The same page before and after gfg Typeface](store/assets/screenshot-2-before-after.png) | ![The settings page with its site list](store/assets/screenshot-3-options.png) |
+
+![More options in the popup: line spacing, weight, code font and language fonts](store/assets/screenshot-4-more-options.png)
+
+---
+
 ## Download & Install
 
-gfg Typeface is distributed on [GitHub Releases](https://github.com/ShahFaisalGfG/gfgTypeface/releases). It is not listed in an extension store yet.
+gfg Typeface is distributed on [GitHub Releases](https://github.com/ShahFaisalGfG/gfgTypeface/releases). It is not listed in an extension store yet; Chrome Web Store and Microsoft Edge Add-ons listings are planned (see [Roadmap](#roadmap)).
 
 | Package | Browsers |
 | --- | --- |
@@ -105,7 +112,7 @@ gfg Typeface is distributed on [GitHub Releases](https://github.com/ShahFaisalGf
 2. Open the extensions page (`chrome://extensions`, `edge://extensions` or `opera://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder, the one that contains `manifest.json`.
 
-To build the extension yourself instead, see [Building from Source](#building-from-source) and load `.output/chrome-mv3`. The repository folder itself has no `manifest.json` and can't be loaded.
+To build the extension yourself instead, see [Building from Source](docs/development.md#building-from-source) and load `.output/chrome-mv3`. The repository folder itself has no `manifest.json` and can't be loaded.
 
 Firefox is not supported: it has no API for listing installed fonts.
 
@@ -122,22 +129,40 @@ To update:
 
 Keep the same folder. The browser gives an unpacked extension an ID based on its folder's path, and your settings belong to that ID: an extension loaded from another folder starts with empty settings. For the same reason, settings sync between your devices only when the extension is loaded from the same folder path on each. To move to another folder, use **Export** on the settings page first and **Import** afterwards.
 
+What changed in each version is in the [Changelog](docs/changelog.md).
+
 ### Upgrading from gfg Font Changer 3.x
 
 Unzip 4.0 over the folder you loaded 3.x from (replacing its files, including the old `manifest.json`), then press **Reload**. Settings from 3.x move over on the first start: each site's font is kept, and the pixel size change becomes a percentage of a 16 px base (+2 px becomes 115%). The old page scaling setting is not carried over; page zoom now uses the browser's own per-site zoom, which keeps its own settings.
 
 ---
 
-## Quick Start
+## How to Use
 
 Click the toolbar button to open the popup.
 
-- **This site / All sites** chooses what you edit. In "This site", each setting shows **This site** when the site overrides it or **Default** when it comes from the all-sites defaults; the reset button next to an override returns it to the default.
+- **This site / All sites** chooses what you edit. See [This site and all sites](#this-site-and-all-sites).
 - The switch in the header turns changes on or off for the site, or pauses the all-sites defaults.
+- Pick a font and drag **Text size**. The page changes while you drag.
 - **More options** holds line spacing, weight, the code font and language fonts.
 - **All settings** opens the settings page with every site that has its own settings, plus import, export and reset.
 
 The toolbar badge shows **ON** in blue when the site has its own settings and in gray when the all-sites defaults apply.
+
+### This site and all sites
+
+**All sites** edits the defaults that every site without its own settings uses. **This site** edits the current site only. In "This site", each setting shows **This site** when the site overrides it or **Default** when it comes from the all-sites defaults; the reset button next to an override returns it to the default.
+
+Site settings belong to the site's host name, with a leading `www.` ignored, so `www.example.com` and `example.com` share them.
+
+### The settings page
+
+**All settings** in the popup or the right-click menu opens the settings page. It lists every site that has its own settings, where you can find a site, change its settings, switch it off or remove it. It also has:
+
+- **Export** and **Import** for all your settings as a file. An import replaces all current settings.
+- **Reset defaults** for the all-sites defaults, and **Reset all** to delete every setting.
+- **Check for updates once a day**.
+- **About**: the installed version, the keyboard shortcuts, and links to the latest release, the source code, the privacy policy, the licences and reporting a problem.
 
 ### Keyboard shortcuts
 
@@ -152,25 +177,43 @@ Change them at `chrome://extensions/shortcuts`. Right-clicking a page or the too
 
 ---
 
-## Screenshots
+## Settings in Brief
 
-| Before and after | Settings page |
-| --- | --- |
-| ![The same page before and after gfg Typeface](store/assets/screenshot-2-before-after.png) | ![The settings page with its site list](store/assets/screenshot-3-options.png) |
+Every setting can be set for all sites and overridden for one site.
 
-![More options in the popup: line spacing, weight, code font and language fonts](store/assets/screenshot-4-more-options.png)
+| Setting | What it does | Range |
+| --- | --- | --- |
+| Font | Replaces the site's text font with one installed on your computer | Any installed font, or the site's own |
+| Match the original text size | Sizes a replacement font so its lowercase letters are as tall as the font it replaces | On by default |
+| Text size | Scales every piece of text relative to the size the site gave it | 50% to 200% |
+| Line spacing | Scales the site's own line spacing | 80% to 200% |
+| Weight | Makes text lighter or bolder, within the weights the font provides | -300 to +300 |
+| Code font | Replaces monospace fonts in code blocks | Any installed font, or the site's own |
+| Language fonts | A font and a size per language, with line spacing and weight under **Advanced** | Size 50% to 200% |
+
+Page zoom in the popup is the browser's own per-site zoom, and **Check for updates once a day** on the settings page is on by default.
 
 ---
 
-## How It Works
+## Troubleshooting
 
-The content script tags only the elements where a site's own typography changes (a heading that sets its own font, a code block, an input) and leaves everything else to CSS inheritance. All settings become CSS custom properties in one constructed stylesheet that is adopted into the page and every shadow root, so pages with strict Content Security Policies work the same.
+- **The popup says it can't change this page.** Browsers don't let extensions change their own pages, such as `chrome://` pages and the Chrome Web Store.
+- **Load unpacked says the manifest is missing.** Select the unzipped folder that contains `manifest.json`. The repository folder has none; build it and load `.output/chrome-mv3`.
+- **My settings are empty after an update or on another computer.** Settings belong to the folder the extension was loaded from. Load it from the same folder, and from the same folder path on each device for sync, or move settings with **Export** and **Import**. See [Updating](#updating).
+- **A setting has no effect on a site.** Check the [Limitations](#limitations): canvas apps, `!important` font rules and hover-only styles are out of reach, and weight depends on the weights a font provides.
+- **A site still looks wrong.** [Open an issue](https://github.com/ShahFaisalGfG/gfgTypeface/issues) with the site's address.
 
-Text size uses `font-size-adjust: ic-width`, which scales the glyphs of every font in a run by the same factor without changing the computed `font-size`. Nested `em` sizes don't compound, sizes set with `clamp()` or viewport units keep responding to the window, and pages that change sizes later stay correct. Line heights are scaled alongside so lines never overlap.
+---
 
-Language fonts are `@font-face` rules limited by `unicode-range` to the language's script, placed before your main font. That gives every glyph of that script the language font, the way iPhones mix Urdu and English.
+## Limitations
 
-Work runs before the browser paints, so changed pages appear without a flash of the original fonts. Large pages are processed in slices so scrolling stays smooth.
+- Browsers don't let extensions change their own pages (`chrome://`, the Chrome Web Store).
+- Apps that draw text on a canvas, such as Google Docs and Google Sheets, are not affected.
+- Boxes sized in `em` or `ch` keep their size while the text inside grows.
+- Per-language text size, line spacing and weight apply to whole paragraphs in that language. An Urdu word inside an English paragraph gets the Urdu font at the paragraph's size and spacing.
+- Fonts and line heights that a site changes only on hover keep their resting values.
+- A site's inline `!important` font rules, and `!important` rules in cascade layers that the site declares before the extension's own, win over your settings.
+- Browser sync storage holds settings for about 500 sites.
 
 ---
 
@@ -193,95 +236,6 @@ Settings, including the host names of sites you configure, are stored in your br
 
 ---
 
-## Limitations
-
-- Browsers don't let extensions change their own pages (`chrome://`, the Chrome Web Store).
-- Apps that draw text on a canvas, such as Google Docs and Google Sheets, are not affected.
-- Boxes sized in `em` or `ch` keep their size while the text inside grows.
-- Per-language text size, line spacing and weight apply to whole paragraphs in that language. An Urdu word inside an English paragraph gets the Urdu font at the paragraph's size and spacing.
-- Fonts and line heights that a site changes only on hover keep their resting values.
-- A site's inline `!important` font rules, and `!important` rules in cascade layers that the site declares before the extension's own, win over your settings.
-- Browser sync storage holds settings for about 500 sites.
-
----
-
-## Building from Source
-
-Requirements: Node.js 22 or newer and npm.
-
-```bash
-git clone https://github.com/ShahFaisalGfG/gfgTypeface.git
-cd gfgTypeface
-npm install
-npm run dev
-```
-
-`npm run dev` opens a browser with the extension loaded and reloads it on changes. `npm run build` writes the production build to `.output/chrome-mv3`, the folder to load unpacked.
-
-### Scripts
-
-| Script | Purpose |
-| --- | --- |
-| `npm run build` | Production build in `.output/chrome-mv3` |
-| `npm run zip` | Release zip `.output/gfgTypeface_<version>_chrome.zip` |
-| `npm run typecheck` | TypeScript checks |
-| `npm run lint` | ESLint |
-| `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Builds, then runs end-to-end tests in Playwright's Chromium with the extension loaded |
-| `npm run icons` | Renders `assets/icon.svg` to `public/icon/*.png` |
-| `npm run store-assets` | Renders the screenshots and the promo tile to `store/assets/` |
-
-End-to-end tests use local fixture pages served by `tests/e2e/server.mjs` and never contact live sites; the browser they launch can't resolve `api.github.com`, so the update check stays offline. They need Playwright's Chromium (`npx playwright install chromium`); branded Chrome ignores unpacked extensions loaded from the command line. Some tests measure text in fonts that ship with Windows (Georgia, Verdana, Courier New), so CI runs them on Windows.
-
-### Project layout
-
-```
-src/
-  entrypoints/   background service worker, content scripts, popup and settings page
-  engine/        the content-side engine: boundary detection, CSS builder, traversal, font metrics
-  lib/           settings model, storage, languages, fonts, site keys, commands, update check
-  ui/            shared design tokens and components used by the popup and settings page
-tests/unit/      Vitest unit tests
-tests/e2e/       Playwright tests and fixture pages
-release_notes/   release notes for every version, used as the GitHub release text
-store/           listing text and images prepared for a future extension store listing
-.github/         CI: tests on every push, build and release on every version tag
-```
-
----
-
-## Versioning & Releases
-
-gfg Typeface follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. The version lives in one place, `package.json`, and the build writes it into the extension's manifest. Releases are tagged `v<version>` and published as **gfg Typeface v\<version\>** with one asset, `gfgTypeface_<version>_chrome.zip`.
-
-To release a version:
-
-1. Set `version` in `package.json` and write `release_notes/release_notes_v<version>.md`.
-2. Add the version to the [Changelog](#changelog) below.
-3. Merge `dev` into `main`, then tag `main` and push the tag:
-
-   ```bash
-   git tag v4.0.0
-   git push origin v4.0.0
-   ```
-
-The [Build and Release](.github/workflows/build-release.yml) workflow checks that the tag matches `package.json` and that the release notes exist, runs the full test suite, builds the zip, and publishes the GitHub release with the release notes as its text. Re-running it, or pushing the tag again, replaces the zip of the existing release.
-
----
-
-## Contributing
-
-Contributions are welcome - bug reports, fixes, new language fonts, or a clearer sentence in the docs.
-
-1. **Fork** the repository and clone your fork
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Make your changes and make sure `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e` pass
-4. Commit with a clear message and open a **Pull Request** targeting the `dev` branch
-
-For significant changes, please [open an issue](https://github.com/ShahFaisalGfG/gfgTypeface/issues) first to discuss the approach.
-
----
-
 ## Roadmap
 
 | Target | Plan |
@@ -293,28 +247,13 @@ Have a feature idea or a site that doesn't look right? [Open an issue](https://g
 
 ---
 
-## Changelog
+## For Developers
 
-### v4.0.1 - November 2026 *(current)*
-- 🔔 **Update notice:** once a day the extension asks GitHub for the latest release; when it is newer, the popup and the settings page show a notice with links to the zip, the release notes and the update steps. Nothing is downloaded or installed on its own.
-- ⚙️ **Updates switch:** **Check for updates once a day** on the settings page, on by default.
-- 🔒 **New permission:** `alarms`, which schedules the daily check and shows no install warning.
+gfg Typeface is written in TypeScript with WXT and needs Node.js 22 or newer to build. These pages cover the code:
 
-### v4.0.0 - October 2026
-- ✨ **Renamed and rewritten:** gfg Font Changer is now gfg Typeface, rewritten from scratch in TypeScript with WXT.
-- 🔤 **Relative text size:** a percentage of each site's own sizes, without layout breakage, and replacement fonts matched to the x-height of the fonts they replace.
-- 🌐 **Language fonts:** per-language fonts and sizes, applied per glyph inside mixed-language text, with optional per-language line spacing and weight.
-- 🎛️ **More settings:** all-sites defaults with per-site overrides and a per-site off switch; line spacing, weight and a code font; live preview in the popup.
-- 🗂️ **Settings page:** site list, import, export and reset, with the installed version and a link to the latest release.
-- ⌨️ Toolbar badge, keyboard shortcuts and right-click menu.
-- 🧩 Works in iframes, shadow DOM, pages that load content dynamically and pages with strict Content Security Policies; icon fonts, emoji and code keep their fonts.
-- 🔧 **Changed:** page scaling uses the browser's own per-site zoom instead of a CSS transform; settings are stored per site, and 3.x fonts and font size changes are migrated; requires Chromium 133 or newer.
-- 🔒 **Fewer permissions:** the `downloads`, `webNavigation`, `tabs` and `activeTab` permissions are gone.
-
-### v3.0 - December 2024 (gfg Font Changer)
-- Per-site font, font size change (-5 to +5 px) and page scaling, with reset buttons. Fixes to font size and the reset buttons followed in October 2025.
-
-[Full release notes →](release_notes/)
+- [Development](docs/development.md): building from source, scripts, tests, project layout, code rules, releases and contributing
+- [How gfg Typeface Works](docs/how-it-works.md): the content engine, boundary detection, text size, language fonts, architecture and the settings model
+- [Changelog](docs/changelog.md): every version, with the full notes in [release_notes/](release_notes/)
 
 ---
 
@@ -336,7 +275,7 @@ gfg Typeface is free and will always stay free. If it made the web easier to rea
 - 🐛 **Report a bug** - a site that looks wrong is worth an issue
 - 💡 **Suggest a feature** - if you need it, chances are someone else does too
 - 🔁 **Share it** - tell a friend, post it in a forum, or mention it in a blog post
-- 🛠️ **Contribute code** - PRs are always welcome; see [Contributing](#contributing)
+- 🛠️ **Contribute code** - PRs are always welcome; see [Contributing](docs/development.md#contributing)
 
 **[★ Star gfg Typeface on GitHub](https://github.com/ShahFaisalGfG/gfgTypeface)**
 

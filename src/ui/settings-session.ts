@@ -23,6 +23,8 @@ const COMMIT_DELAY_MS = 400;
 export interface SessionHooks {
   /** Settings changed; re-render. */
   onChange: () => void;
+  /** Changes were saved. */
+  onSaved?: () => void;
   /** Saving failed. */
   onError: (error: unknown) => void;
 }
@@ -174,6 +176,7 @@ export class SettingsSession {
     this.dirtySite = false;
     try {
       await Promise.all(saves);
+      if (saves.length) this.hooks.onSaved?.();
     } catch (error) {
       this.hooks.onError(error);
     }

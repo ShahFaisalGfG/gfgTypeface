@@ -119,7 +119,19 @@ test('options page shows the installed version and links to its releases', async
   const { version, homepage_url: homepage } = await worker.evaluate(() => chrome.runtime.getManifest());
 
   expect(homepage).toBe('https://github.com/ShahFaisalGfG/gfgTypeface');
-  await expect(options.getByText(`gfg Typeface ${version} by Shah Faisal`)).toBeVisible();
+  await expect(options.getByRole('heading', { name: `gfg Typeface ${version}` })).toBeVisible();
+  await expect(options.getByText('Make text larger on the current site')).toBeVisible();
   await expect(options.getByRole('link', { name: 'Check for updates' })).toHaveAttribute('href', `${homepage}/releases/latest`);
   await expect(options.getByRole('link', { name: 'Source code' })).toHaveAttribute('href', homepage!);
+  await expect(options.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', `${homepage}/blob/main/PRIVACY.md`);
+  await expect(options.getByRole('link', { name: 'Licences' })).toHaveAttribute('href', `${homepage}/blob/main/THIRD_PARTY_NOTICES.md`);
+  await expect(options.getByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', `${homepage}/issues/new`);
+});
+
+test('options page says when a change is saved', async ({ context, extensionId }) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await expect(options.locator('.saved')).toHaveText('Changes are saved as you make them.');
+  await options.getByRole('button', { name: 'Increase text size' }).click();
+  await expect(options.locator('.saved')).toHaveText('Saved.');
 });
