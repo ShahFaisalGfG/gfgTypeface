@@ -2,7 +2,7 @@ import { type Browser, browser } from 'wxt/browser';
 import { probeFaces } from '../../lib/fonts';
 import { PREVIEW_PORT, type PreviewMessage } from '../../lib/messages';
 import { siteKeyFromUrl } from '../../lib/site';
-import { StorageQuotaError, loadSettings } from '../../lib/storage';
+import { StorageBusyError, StorageQuotaError, loadSettings } from '../../lib/storage';
 import { loadUpdateState, watchUpdateState } from '../../lib/updates';
 import { Segmented, createSwitch } from '../../ui/controls';
 import { h, icon, iconButton } from '../../ui/dom';
@@ -22,7 +22,7 @@ async function targetTab(): Promise<Browser.tabs.Tab | undefined> {
 }
 
 function errorMessage(error: unknown): string {
-  if (error instanceof StorageQuotaError) return error.message;
+  if (error instanceof StorageQuotaError || error instanceof StorageBusyError) return error.message;
   return `Settings could not be saved: ${error instanceof Error ? error.message : String(error)}`;
 }
 
@@ -104,6 +104,11 @@ async function main(): Promise<void> {
       render();
       preview();
     },
+    onSaved: () => {
+      if (!saveError) return;
+      saveError = null;
+      render();
+    },
     onError: showError,
   });
 
@@ -115,7 +120,10 @@ async function main(): Promise<void> {
       { value: 'global', label: 'All sites', title: 'Defaults for every site without its own settings' },
     ],
     session.scope,
-    (value) => session.setScope(value),
+    (value) => {
+      editor.clearLanguages();
+      session.setScope(value);
+    },
   );
   scope.disable('site', !site, 'Browsers do not let extensions change this page');
 

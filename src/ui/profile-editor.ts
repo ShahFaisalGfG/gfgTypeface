@@ -239,6 +239,13 @@ export class ProfileEditor {
     this.languageAdd.value = '';
   }
 
+  /** Drops the language cards, for example one without a font yet, before another site or scope shows. */
+  clearLanguages(): void {
+    this.pendingLanguages.clear();
+    for (const row of this.languageRows.values()) row.element.remove();
+    this.languageRows.clear();
+  }
+
   private addLanguage(): void {
     const id = this.languageAdd.value;
     if (!id) return;
@@ -382,6 +389,8 @@ class LanguageRow {
   private async choose(family: string | null): Promise<void> {
     if (family === null) return;
     const faces = await this.actions.resolveFaces(family);
+    // Another site or scope may show by now; the font was not chosen for that one.
+    if (!this.element.isConnected) return;
     // Keep the language's other settings when only its font changes.
     this.actions.setLanguage(this.language.id, { size: 100, ...this.font, family, faces });
   }

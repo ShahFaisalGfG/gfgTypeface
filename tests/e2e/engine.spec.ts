@@ -207,3 +207,15 @@ test('class changes and late stylesheets are picked up', async ({ context, setSe
   // Stylesheet changes are verified in coalesced batches, at most every 500 ms.
   await expect.poll(() => style(page, '#ps', 'font-family'), { timeout: 2000 }).toMatch(/^Georgia,/);
 });
+
+test('strict XHTML pages work, and their head and scripts stay untouched', async ({ context, setSettings }) => {
+  await setSettings({ global: profile({ size: 150, weight: 100 }) });
+  const page = await context.newPage();
+  await page.goto('/strict.xhtml');
+  await settle(page);
+  expect(await style(page, '#text', 'font-size-adjust')).toBe('ic-width 1.5');
+  expect(await style(page, '#text', 'font-weight')).toBe('500');
+  expect(await style(page, '#strong', 'font-weight')).toBe('800');
+  const tagged = 'head, head *, script';
+  expect(await page.locator(tagged).evaluateAll((all) => all.flatMap((one) => one.getAttributeNames().filter((name) => name.startsWith('data-gfc'))))).toEqual([]);
+});

@@ -70,7 +70,7 @@ const OVERRIDES: Partial<Record<string, readonly Prop[]>> = {
 };
 
 /** Elements whose browser default weight is the relative keyword `bolder`. */
-const RELATIVE_WEIGHT_TAGS = new Set(['B', 'STRONG']);
+const RELATIVE_WEIGHT_TAGS = new Set(['b', 'strong']);
 const SAMPLE_LENGTH = 64;
 
 function directText(element: Element, limit: number): string {
@@ -282,7 +282,7 @@ export class Detector {
           if (parentWeight !== undefined && parentOriginalWeight !== undefined) {
             if (self.weight === parentWeight) weight = parentOriginalWeight;
             // `<b>` and `<strong>` use `bolder`, which resolved against the already changed parent weight.
-            else if (RELATIVE_WEIGHT_TAGS.has(element.tagName) && parentWeight !== parentOriginalWeight && self.weight === bolder(parentWeight)) {
+            else if (RELATIVE_WEIGHT_TAGS.has(element.localName) && parentWeight !== parentOriginalWeight && self.weight === bolder(parentWeight)) {
               weight = bolder(parentOriginalWeight);
             }
           }

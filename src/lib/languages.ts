@@ -94,9 +94,11 @@ export const LANGUAGES: readonly Language[] = [
   { id: 'uk', label: 'Ukrainian', nativeLabel: 'Українська', script: 'cyrl', distinct: /[\u0404\u0406\u0407\u0454\u0456\u0457\u0490\u0491]/u, sample: 'Українська мова' },
   { id: 'el', label: 'Greek', nativeLabel: 'Ελληνικά', script: 'grek', sample: 'Ελληνική γλώσσα' },
   { id: 'zh', label: 'Chinese', nativeLabel: '中文', script: 'hani', sample: '中文字体' },
-  { id: 'ja', label: 'Japanese', nativeLabel: '日本語', script: 'jpan', distinct: /[\u3040-\u30FF]/u, sample: '日本語のフォント' },
+  { id: 'ja', label: 'Japanese', nativeLabel: '日本語', script: 'jpan', sample: '日本語のフォント' },
   { id: 'ko', label: 'Korean', nativeLabel: '한국어', script: 'kore', sample: '한국어 글꼴' },
 ];
+
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 const BY_ID = new Map(LANGUAGES.map((language) => [language.id, language]));
 
@@ -109,6 +111,19 @@ export function getLanguage(id: string): Language | undefined {
 export function matchLanguageTag(tag: string): string | undefined {
   const primary = tag.trim().toLowerCase().split(/[-_]/)[0];
   return primary && BY_ID.has(primary) ? primary : undefined;
+}
+
+/** Scripts whose letters can't tell them apart share a group: Japanese is mostly written with Chinese characters. */
+export function scriptGroup(script: ScriptId): ScriptId {
+  return script === 'jpan' ? 'hani' : script;
+}
+
+/** Chinese or Japanese, told apart by kana; a Chinese text can hold a single one, as in a brand name. */
+function detectHan(text: string, letters: number, languages: readonly Language[]): string {
+  const kana = [...text].filter((char) => KANA.test(char)).length;
+  const japanese = kana * 20 >= letters && kana > 0;
+  if (languages.some((language) => language.id === (japanese ? 'ja' : 'zh'))) return japanese ? 'ja' : 'zh';
+  return japanese ? '' : 'ja';
 }
 
 /**
@@ -128,7 +143,8 @@ export function detectLanguage(text: string, configured: readonly string[]): str
     for (const language of languages) {
       const script = SCRIPTS[language.script];
       if (script.chars.test(char)) {
-        counts.set(script.id, (counts.get(script.id) ?? 0) + 1);
+        const group = scriptGroup(script.id);
+        counts.set(group, (counts.get(group) ?? 0) + 1);
         break;
       }
     }
@@ -145,7 +161,8 @@ export function detectLanguage(text: string, configured: readonly string[]): str
   }
   if (!best || bestCount * 2 < letters) return '';
 
-  const candidates = languages.filter((language) => language.script === best);
+  const candidates = languages.filter((language) => scriptGroup(language.script) === best);
+  if (best === 'hani') return detectHan(text, letters, candidates);
   if (candidates.length === 1) return candidates[0]!.id;
   const distinct = candidates.find((language) => language.distinct?.test(text));
   // Without distinguishing letters the first configured language of the script wins.

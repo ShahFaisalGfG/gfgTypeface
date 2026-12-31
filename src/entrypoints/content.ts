@@ -26,7 +26,8 @@ function run(ctx: ContentScriptContext): void {
   if (!site || !supported()) return;
 
   const engine = new Engine();
-  let previewing = false;
+  /** Open popups that stream a preview; a popup can open again while the last one still closes. */
+  let previews = 0;
   let generation = 0;
 
   const apply = (global: GlobalSettings, siteSettings: SiteSettings | undefined) => {
@@ -39,7 +40,7 @@ function run(ctx: ContentScriptContext): void {
     try {
       const settings = await loadSettings(site);
       // Ignore stale reads and reads that finish while the popup streams a preview.
-      if (current === generation && !previewing && !ctx.isInvalid) apply(settings.global, settings.site);
+      if (current === generation && !previews && !ctx.isInvalid) apply(settings.global, settings.site);
     } catch (error) {
       console.warn('[gfg Typeface] Could not read settings', error);
     }
@@ -51,7 +52,7 @@ function run(ctx: ContentScriptContext): void {
 
   const onConnect = (port: Browser.runtime.Port) => {
     if (port.name !== PREVIEW_PORT) return;
-    previewing = true;
+    previews++;
     port.onMessage.addListener((message: PreviewMessage) => {
       if (message?.type === 'preview') {
         generation++;
@@ -61,7 +62,7 @@ function run(ctx: ContentScriptContext): void {
     port.onDisconnect.addListener(() => {
       // The popup saves its last edit as it closes; give that write time to land.
       setTimeout(() => {
-        previewing = false;
+        previews--;
         void refresh();
       }, PREVIEW_SETTLE_MS);
     });

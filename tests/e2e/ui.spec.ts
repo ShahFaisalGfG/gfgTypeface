@@ -135,3 +135,35 @@ test('options page says when a change is saved', async ({ context, extensionId }
   await options.getByRole('button', { name: 'Increase text size' }).click();
   await expect(options.locator('.saved')).toHaveText('Saved.');
 });
+
+test('a failed import keeps the settings there were', async ({ context, worker, extensionId, setSettings }) => {
+  const before = { global: profile({ size: 110 }), 'site:example.com': { size: 120 } };
+  await setSettings(before);
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  // More sites than sync storage takes.
+  const sites = Object.fromEntries(Array.from({ length: 600 }, (_, index) => [`site${index}.test`, { size: 140 }]));
+  await options.getByRole('button', { name: 'Import' }).click();
+  const chooser = options.waitForEvent('filechooser');
+  await options.getByRole('dialog').getByRole('button', { name: 'Choose file' }).click();
+  const file = JSON.stringify({ app: 'gfg-typeface', version: 4, global: profile({}), sites });
+  await (await chooser).setFiles({ name: 'settings.json', mimeType: 'application/json', buffer: Buffer.from(file) });
+  await expect(options.getByText('Import failed', { exact: false })).toBeVisible();
+  // The extension adds its own version mark when it starts.
+  const { version: _version, ...stored } = await worker.evaluate(() => chrome.storage.sync.get(null));
+  expect(stored).toEqual(before);
+});
+
+test('a click on the open font list closes it', async ({ context, extensionId }) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  const button = options.getByRole('button', { name: 'Font', exact: true });
+  const search = options.getByRole('combobox', { name: 'Search fonts for Font' });
+  await button.click();
+  await expect(search).toBeVisible();
+  await button.click();
+  await options.waitForTimeout(300);
+  await expect(search).toBeHidden();
+  await button.press('Enter');
+  await expect(search).toBeFocused();
+});

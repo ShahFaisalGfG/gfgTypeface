@@ -2,7 +2,6 @@ import { browser } from 'wxt/browser';
 import { canQueryLocalFonts, probeFaces, queryFaces } from '../../lib/fonts';
 import type { LocalFace } from '../../lib/settings';
 import {
-  StorageQuotaError,
   exportSettings,
   importSettings,
   loadAllSites,
@@ -86,7 +85,6 @@ function updatesCard(toggle: HTMLInputElement): HTMLElement {
 const SAVES_ITSELF = 'Changes are saved as you make them.';
 
 function errorMessage(error: unknown): string {
-  if (error instanceof StorageQuotaError) return error.message;
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -139,6 +137,10 @@ async function main(): Promise<void> {
   const hooks = {
     onChange: () => renderContent(),
     onSaved: () => {
+      if (message?.error) {
+        message = null;
+        renderStatus();
+      }
       saved.textContent = 'Saved.';
       clearTimeout(savedTimer);
       savedTimer = setTimeout(() => (saved.textContent = SAVES_ITSELF), 3000);
@@ -164,6 +166,7 @@ async function main(): Promise<void> {
     if (!site) session.scope = 'global';
     currentActions = session.actions(resolveFaces);
     message = null;
+    editor.clearLanguages();
     renderNav();
     renderContent();
   };

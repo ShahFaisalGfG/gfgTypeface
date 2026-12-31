@@ -1,6 +1,6 @@
 /** Derives what the engine must track and apply from an effective profile. */
 
-import { getLanguage, type ScriptId } from '../lib/languages';
+import { type ScriptId, getLanguage, scriptGroup } from '../lib/languages';
 import type { LanguageFont, Profile } from '../lib/settings';
 
 export interface PlannedLanguage {
@@ -57,7 +57,7 @@ export function createPlan(profile: Profile): Plan {
       },
     ];
   });
-  const scripts = new Set(languages.map((language) => language.script));
+  const scripts = new Set(languages.map((language) => scriptGroup(language.script)));
   const languageSizes = languages.some((language) => language.font.size !== 100);
   // Paragraph-level language settings need every paragraph's language, marked or detected.
   const paragraphSettings =

@@ -47,6 +47,7 @@ describe('normalizeSite', () => {
   it('keeps only fields that are present and valid', () => {
     expect(normalizeSite({ size: 130, font: '  Georgia ', bogus: 1 })).toEqual({ size: 130, font: 'Georgia' });
     expect(normalizeSite({ font: null, codeFont: '' })).toEqual({ font: null });
+    expect(normalizeSite({ size: null, lineSpacing: '', weight: true })).toEqual({});
   });
 
   it('keeps explicit language removals', () => {

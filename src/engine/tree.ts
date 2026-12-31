@@ -1,41 +1,41 @@
 /** Flat-tree traversal: light DOM, open and closed shadow roots, and slots. */
 
-/** Elements that render no text of their own or that run their own engine (frames). */
+/** Elements that render no text of their own or that run their own engine (frames), by local name: XHTML keeps tag names in lower case. */
 const SKIPPED = new Set([
-  'AREA',
-  'AUDIO',
-  'BASE',
-  'BR',
-  'CANVAS',
-  'EMBED',
-  'FRAME',
-  'FRAMESET',
-  'GFC-PROBE',
-  'HEAD',
-  'IFRAME',
-  'IMG',
-  'LINK',
-  'MAP',
-  'META',
-  'NOSCRIPT',
-  'OBJECT',
-  'PARAM',
-  'PICTURE',
-  'SCRIPT',
-  'SOURCE',
-  'STYLE',
-  'TEMPLATE',
-  'TITLE',
-  'TRACK',
-  'VIDEO',
-  'WBR',
+  'area',
+  'audio',
+  'base',
+  'br',
+  'canvas',
+  'embed',
+  'frame',
+  'frameset',
+  'gfc-probe',
+  'head',
+  'iframe',
+  'img',
+  'link',
+  'map',
+  'meta',
+  'noscript',
+  'object',
+  'param',
+  'picture',
+  'script',
+  'source',
+  'style',
+  'template',
+  'title',
+  'track',
+  'video',
+  'wbr',
 ]);
 
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 
 /** True for elements the engine never reads or tags (with their subtrees). */
 export function isSkipped(element: Element): boolean {
-  return element.namespaceURI !== HTML_NS || SKIPPED.has(element.tagName);
+  return element.namespaceURI !== HTML_NS || SKIPPED.has(element.localName);
 }
 
 interface ChromeDom {

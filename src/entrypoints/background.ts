@@ -36,20 +36,45 @@ async function updateTab(tab: Browser.tabs.Tab): Promise<void> {
     await browser.action.setBadgeText({ tabId, text: source === 'none' ? '' : 'ON' });
     if (source !== 'none') await browser.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLORS[source] });
     await browser.action.setTitle({ tabId, title: badgeTitle(site, effective) });
-    if (tab.active) await browser.contextMenus.update(MENU_TOGGLE, { enabled: !!site, checked: !!effective?.enabled });
   } catch {
-    // The tab closed, or the menu does not exist yet; the next event updates it.
+    // The tab closed; the next event updates the others.
+  }
+}
+
+/** The tab the user is looking at. Every window has an active one, and only the last window used counts. */
+async function currentTab(): Promise<Browser.tabs.Tab | undefined> {
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  return tab;
+}
+
+/** Shows the current tab's state in the context menu, which all windows share. */
+async function updateMenu(): Promise<void> {
+  try {
+    const site = siteKeyFromUrl((await currentTab())?.url);
+    const effective = await effectiveFor(site);
+    await browser.contextMenus.update(MENU_TOGGLE, { enabled: !!site, checked: !!effective?.enabled });
+  } catch {
+    // The menu does not exist yet; the next event updates it.
   }
 }
 
 async function updateAllTabs(): Promise<void> {
   const tabs = await browser.tabs.query({});
-  await Promise.all(tabs.map(updateTab));
+  await Promise.all([...tabs.map(updateTab), updateMenu()]);
+}
+
+let commands = Promise.resolve();
+
+/** Runs site commands one after another, so quick key presses each count. */
+function queueCommand(command: SiteCommand): void {
+  commands = commands.then(() =>
+    runCommand(command).catch((error: unknown) => console.warn('[gfg Typeface] Could not save the change', error)),
+  );
 }
 
 /** Runs a site command on the active tab's site. */
 async function runCommand(command: SiteCommand): Promise<void> {
-  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  const tab = await currentTab();
   const site = siteKeyFromUrl(tab?.url);
   if (!site) return;
   const { global, site: stored } = await loadSettings(site);
@@ -140,22 +165,25 @@ export default defineBackground(() => {
   });
 
   browser.contextMenus.onClicked.addListener((info) => {
-    if (info.menuItemId === MENU_TOGGLE) void runCommand('toggle-site');
+    if (info.menuItemId === MENU_TOGGLE) queueCommand('toggle-site');
     else if (info.menuItemId === MENU_OPTIONS) void browser.runtime.openOptionsPage();
   });
 
   browser.commands.onCommand.addListener((command) => {
-    if (isSiteCommand(command)) void runCommand(command);
+    if (isSiteCommand(command)) queueCommand(command);
   });
 
   browser.tabs.onActivated.addListener(({ tabId }) => {
     browser.tabs.get(tabId).then(updateTab, () => undefined);
+    void updateMenu();
   });
   browser.tabs.onUpdated.addListener((_tabId, change, tab) => {
-    if (change.url !== undefined || change.status === 'loading') void updateTab(tab);
+    if (change.url === undefined && change.status !== 'loading') return;
+    void updateTab(tab);
+    if (tab.active) void updateMenu();
   });
   browser.windows.onFocusChanged.addListener(() => {
-    browser.tabs.query({ active: true, lastFocusedWindow: true }).then((tabs) => tabs.forEach(updateTab), () => undefined);
+    void updateMenu();
   });
   browser.storage.onChanged.addListener((changes, area) => {
     if (area === 'sync') void updateAllTabs();

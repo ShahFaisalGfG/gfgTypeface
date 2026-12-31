@@ -40,6 +40,8 @@ export class FontPicker {
   private fonts: InstalledFont[] = [];
   private rows: Row[] = [];
   private active = 0;
+  /** A press outside the list closes it, so the click that follows on the button must not open it again. */
+  private closing = false;
 
   constructor(private readonly options: FontPickerOptions) {
     this.value = options.value;
@@ -49,7 +51,13 @@ export class FontPicker {
       {
         class: 'picker-button',
         attrs: { type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': options.label },
-        on: { click: () => this.open() },
+        on: {
+          pointerdown: () => (this.closing = this.popover.matches(':popover-open')),
+          click: () => {
+            if (!this.closing) void this.open();
+            this.closing = false;
+          },
+        },
       },
       this.valueLabel,
       icon('chevron'),

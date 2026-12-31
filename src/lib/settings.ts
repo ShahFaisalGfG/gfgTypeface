@@ -160,11 +160,11 @@ function readField(source: Record<string, unknown>, field: ProfileField): unknow
     case 'matchSize':
       return typeof value === 'boolean' ? value : undefined;
     case 'size':
-      return value === undefined ? undefined : clampStep(value, LIMITS.size, 100);
+      return optionalStep(value, LIMITS.size);
     case 'lineSpacing':
-      return value === undefined ? undefined : clampStep(value, LIMITS.lineSpacing, 100);
+      return optionalStep(value, LIMITS.lineSpacing);
     case 'weight':
-      return value === undefined ? undefined : clampStep(value, LIMITS.weight, 0);
+      return optionalStep(value, LIMITS.weight);
     case 'languages':
       return undefined;
   }

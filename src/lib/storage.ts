@@ -19,12 +19,21 @@ export class StorageQuotaError extends Error {
   }
 }
 
+/** Raised when the browser refuses more writes for the rest of the minute. */
+export class StorageBusyError extends Error {
+  constructor(cause: unknown) {
+    super('Too many changes in a short time. Wait a minute, then change it again.', { cause });
+    this.name = 'StorageBusyError';
+  }
+}
+
 const area = () => browser.storage.sync;
 
 async function write(items: Record<string, unknown>): Promise<void> {
   try {
     await area().set(items);
   } catch (error) {
+    if (error instanceof Error && /WRITE_OPERATIONS/.test(error.message)) throw new StorageBusyError(error);
     if (error instanceof Error && /QUOTA/i.test(error.message)) throw new StorageQuotaError(error);
     throw error;
   }
@@ -91,7 +100,10 @@ export async function exportSettings(): Promise<SettingsExport> {
   return { app: 'gfg-typeface', version: SCHEMA_VERSION, global: normalizeGlobal(items[GLOBAL_KEY]), sites };
 }
 
-/** Replaces all settings with a validated import. Returns the number of sites imported. */
+/**
+ * Replaces all settings with a validated import. Returns the number of sites imported.
+ * When the browser can't store it, the settings there were come back.
+ */
 export async function importSettings(data: unknown): Promise<number> {
   if (typeof data !== 'object' || data === null || (data as { app?: unknown }).app !== 'gfg-typeface') {
     throw new Error('This file is not a gfg Typeface settings export.');
@@ -104,8 +116,15 @@ export async function importSettings(data: unknown): Promise<number> {
     const settings = normalizeSite(value);
     if (site && !isEmptySite(settings)) items[siteStorageKey(site)] = settings;
   }
+  const before = await area().get(null);
   await area().clear();
-  await write(items);
+  try {
+    await write(items);
+  } catch (error) {
+    await area().clear();
+    await area().set(before);
+    throw error;
+  }
   return Object.keys(items).length - 2;
 }
 

@@ -4,6 +4,14 @@ Every gfg Typeface version, newest first. The full release notes for each versio
 
 [Back to the README](../README.md)
 
+## Next version
+- ℹ️ **About card** on the settings page, with the version, the keyboard shortcuts and the project's links, and a note that says when a change is saved.
+- 🛠️ **A failed import keeps your settings.** A file with more sites than the browser's sync storage takes used to delete everything first.
+- 🛠️ **Chinese and Japanese together:** with a font for each, text without a language mark gets the right one, also a Japanese headline that is nearly all Chinese characters.
+- 🛠️ **A change that couldn't be saved** is tried again with the next one, and too many changes in a minute are no longer reported as full storage.
+- 🛠️ A click on the open font list closes it, quick presses of the size shortcuts each count, and the right-click menu shows the state of the site in front when several windows are open.
+- 🛠️ Pages in strict XHTML keep their scripts and head untouched.
+
 ## v4.0.1 - November 2026
 - 🔔 **Update notice:** once a day the extension asks GitHub for the latest release; when it is newer, the popup and the settings page show a notice with links to the zip, the release notes and the update steps. Nothing is downloaded or installed on its own.
 - ⚙️ **Updates switch:** **Check for updates once a day** on the settings page, on by default.

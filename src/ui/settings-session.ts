@@ -169,22 +169,24 @@ export class SettingsSession {
   async flush(): Promise<void> {
     clearTimeout(this.timer);
     this.timer = undefined;
-    const saves: Promise<void>[] = [];
-    if (this.dirtyGlobal) saves.push(saveGlobal(this.global));
-    if (this.dirtySite && this.site) saves.push(saveSite(this.site, this.siteSettings));
+    const { dirtyGlobal, dirtySite } = this;
     this.dirtyGlobal = false;
     this.dirtySite = false;
-    try {
-      await Promise.all(saves);
-      if (saves.length) this.hooks.onSaved?.();
-    } catch (error) {
-      this.hooks.onError(error);
-    }
+    const [global, site] = await Promise.allSettled([
+      dirtyGlobal ? saveGlobal(this.global) : undefined,
+      dirtySite && this.site ? saveSite(this.site, this.siteSettings) : undefined,
+    ]);
+    // What could not be saved is tried again with the next change, or when the page closes.
+    if (global.status === 'rejected') this.dirtyGlobal = true;
+    if (site.status === 'rejected') this.dirtySite = true;
+    const failed = [global, site].find((result) => result.status === 'rejected');
+    if (failed) this.hooks.onError(failed.reason);
+    else if (dirtyGlobal || dirtySite) this.hooks.onSaved?.();
   }
 
   /** Replaces the session's settings with stored ones (when another page changed them). */
   replace(global: GlobalSettings, siteSettings: SiteSettings): void {
-    if (this.timer !== undefined) return;
+    if (this.timer !== undefined || this.dirtyGlobal || this.dirtySite) return;
     this.global = global;
     this.siteSettings = siteSettings;
     this.hooks.onChange();

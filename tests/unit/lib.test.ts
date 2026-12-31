@@ -49,6 +49,13 @@ describe('languages', () => {
     expect(detectLanguage('日本語のフォントです', ['zh', 'ja'])).toBe('ja');
     expect(detectLanguage('中文字体很好看', ['zh', 'ja'])).toBe('zh');
   });
+
+  it('tells them apart in any order, and when Japanese has few kana', () => {
+    expect(detectLanguage('東京都知事選挙の結果', ['zh', 'ja'])).toBe('ja');
+    expect(detectLanguage('中文字体很好看', ['ja', 'zh'])).toBe('zh');
+    expect(detectLanguage('東京都知事選挙', ['ja'])).toBe('ja');
+    expect(detectLanguage('東京都知事選挙の結果', ['zh'])).toBe('');
+  });
 });
 
 describe('commands', () => {
